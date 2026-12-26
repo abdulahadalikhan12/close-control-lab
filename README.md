@@ -32,7 +32,7 @@ Editing a journal creates a new revision and clears its checks and signatures. P
 
 ### Browser data boundary
 
-The browser saves its synthetic state in `localStorage` for this site origin. Journal JSON, specialist inputs, approvals, and audit events stay in the browser; the app makes no network or model calls. The visible checks are deterministic validation code, not AI. They validate integer cents, balance, required source/entity/period fields, month format, and journal identity against the simulated ledger.
+The browser saves its synthetic state in `localStorage` for this site origin. Journal JSON, specialist inputs, approvals, and audit events stay in the browser. The only network requests load static assets and bundled fixtures. Deterministic checks validate integer cents, balance, required source/entity/period fields, month format, and journal identity against the simulated ledger.
 
 Specialists receive typed subsets. The page measures UTF-8 JSON bytes sent as journal fields to the three workers, compares that with broadcasting the full normalized journal to each worker, and separately reports the ledger identity index. It reports bytes rather than token estimates; it does not estimate inference cost.
 

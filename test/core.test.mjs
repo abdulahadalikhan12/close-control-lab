@@ -31,6 +31,15 @@ function signBoth(lab, caseId) {
   lab.approve(caseId, "Luis Flores", "controller");
 }
 
+test("worker results obtained before an edit cannot authorize the next revision", () => {
+  const { lab, cleanCase } = labWithClean();
+  const results = runChecks(cleanCase.data);
+  lab.editJournal(cleanCase.id, { sourceId: "" });
+  assert.throws(() => lab.recordChecks(cleanCase.id, cleanCase.revision, results), /edited while checks ran/);
+  assert.equal(lab.exportState().journals[0].checks, null);
+  assert.equal(lab.runChecks(cleanCase.id).results.every(result => result.ok), false);
+});
+
 test("clean journal passes all deterministic checks; failure fixtures are specific", () => {
   assert.equal(runChecks(clean).every(result => result.ok), true);
   const balance = runChecks(unbalanced).find(result => result.id === "integrity");

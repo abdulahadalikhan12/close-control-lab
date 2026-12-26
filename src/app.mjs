@@ -27,6 +27,8 @@ let lab = restoreLab();
 let selectedId = null;
 let pendingPreview = null;
 let toastTimer = null;
+let measuredRun = null;
+let checksRunning = false;
 let reviewers = { preparer: "", controller: "" };
 
 if (!lab.exportState().journals.length) {
@@ -162,13 +164,16 @@ function commitPreview() {
 function setSelected(id) {
   selectedId = id;
   reviewers = { preparer: "", controller: "" };
+  showWorkflowMessage("");
   render();
   if (window.matchMedia("(max-width: 790px)").matches) byId("selected-workflow").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
 async function runParallelChecks() {
   const item = selected();
-  if (!item) return;
+  if (!item || item.status === "posted" || checksRunning) return;
+  const checkingLab = lab;
+  checksRunning = true;
   const button = byId("run-checks");
   button.disabled = true;
   button.textContent = "Checking…";
@@ -181,7 +186,8 @@ async function runParallelChecks() {
       ledgerIndex: id === "identity" ? ledgerIndex : [],
     }));
     const results = await Promise.all(messages.map(runInWorker));
-    const recorded = lab.recordChecks(item.id, results);
+    if (lab !== checkingLab) return;
+    const recorded = lab.recordChecks(item.id, item.revision, results);
     persist();
     const packets = messages.reduce((total, message) => total + byteLength(message.payload), 0);
     const identityIndex = messages.find(message => message.id === "identity").ledgerIndex;
@@ -189,14 +195,18 @@ async function runParallelChecks() {
     const estimate = estimatePayloadSavings(item.data);
     const fullBroadcast = estimate.fullBroadcastBytes;
     const savings = fullBroadcast ? Math.max(0, Math.round((1 - packets / fullBroadcast) * 100)) : 0;
+    measuredRun = { id: item.id, revision: item.revision };
     byId("cost-summary").innerHTML = `<strong>Measured local input bytes:</strong> ${packets} B of journal fields across 3 workers vs ${fullBroadcast} B if the ${estimate.fullBytes} B full record went to each one (${savings}% fewer journal bytes). The identity check also receives a ${ledgerBytes} B typed ledger index. No tokens or API usage.`;
-    byId("cost-summary").hidden = false;
-    announce(recorded.results.every(result => result.ok) ? "All three deterministic checks passed." : "Checks complete. Resolve the findings before sign-off.", recorded.results.every(result => result.ok) ? "success" : "error");
+    const passed = recorded.results.every(result => result.ok);
+    const message = passed ? "All three deterministic checks passed." : "Checks complete. Resolve the findings before sign-off.";
+    if (selectedId === item.id) showWorkflowMessage(message, passed ? "success" : "error");
+    announce(message, passed ? "success" : "error");
     render();
   } catch (error) {
-    showWorkflowMessage(`Checks could not complete: ${error.message}`, "error");
+    if (lab === checkingLab && selectedId === item.id) showWorkflowMessage(`Checks could not complete: ${error.message}`, "error");
   } finally {
-    button.disabled = false;
+    checksRunning = false;
+    button.disabled = selected()?.status === "posted";
     button.innerHTML = 'Run checks <span aria-hidden="true">→</span>';
   }
 }
@@ -250,11 +260,14 @@ function addManualJournal(event) {
 }
 
 function postSelected() {
+  const wasPosted = selected()?.status === "posted";
   try {
     const receipt = lab.post(selectedId);
     persist();
     render();
-    announce(`${receipt.journalId} posted to the simulated ledger.`, "success");
+    announce(wasPosted
+      ? `Original receipt returned for ${receipt.journalId}. Ledger count unchanged.`
+      : `${receipt.journalId} posted to the simulated ledger.`, "success");
   } catch (error) { showWorkflowMessage(error.message, "error"); }
 }
 
@@ -262,6 +275,7 @@ function resetSandbox() {
   if (!window.confirm("Reset this browser sandbox, including its ledger and audit trail?")) return;
   localStorage.removeItem(STORAGE_KEY);
   lab = new CloseLab();
+  measuredRun = null;
   selectedId = null;
   for (const fixtureName of ["clean-journal", "unbalanced-journal", "provenance-gap"]) {
     fetchFixture(fixtureName).then(journal => {
@@ -335,9 +349,12 @@ function renderWorkflow() {
   byId("debit-total").textContent = formatMoney(debit, item.data.currency);
   byId("credit-total").textContent = formatMoney(credit, item.data.currency);
   byId("edit-button").disabled = item.status === "posted";
+  byId("cost-summary").hidden = measuredRun?.id !== item.id || measuredRun.revision !== item.revision;
+  byId("run-checks").disabled = checksRunning || item.status === "posted";
   renderChecks(item);
   renderApproval(item);
-  byId("post-entry").disabled = item.status !== "ready_to_post";
+  byId("post-entry").disabled = !["ready_to_post", "posted"].includes(item.status);
+  byId("post-entry").textContent = item.status === "posted" ? "Repeat posting test" : "Post journal ↗";
   if (item.status === "posted") showWorkflowMessage("This journal is posted and locked. Repeating post returns the original ledger receipt.", "success");
 }
 

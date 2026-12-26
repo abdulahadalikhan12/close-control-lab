@@ -160,11 +160,12 @@ export class CloseLab {
     const item = this.#get(id);
     if (item.status === "posted") throw new Error("Posted journals are immutable and cannot be rechecked.");
     const results = runChecks(item.data, this.state.ledger);
-    return this.recordChecks(id, results);
+    return this.recordChecks(id, item.revision, results);
   }
-  recordChecks(id, results) {
+  recordChecks(id, revision, results) {
     const item = this.#get(id);
     if (item.status === "posted") throw new Error("Posted journals are immutable and cannot be rechecked.");
+    if (item.revision !== revision) throw new Error("This journal was edited while checks ran. Check the current revision.");
     if (!Array.isArray(results) || results.length !== SPECIALISTS.length || SPECIALISTS.some(({ id: specialistId }) => !results.some(result => result.id === specialistId && typeof result.ok === "boolean" && Array.isArray(result.issues)))) {
       throw new TypeError("Checks must include one result for each known specialist.");
     }
