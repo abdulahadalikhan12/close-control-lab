@@ -1,0 +1,12 @@
+{
+  "journalId": "JE-2026-11-0086",
+  "sourceId": "",
+  "entity": "DE-OPS",
+  "period": "2026/11",
+  "currency": "EUR",
+  "description": "Missing source and malformed period · synthetic failure fixture",
+  "lines": [
+    { "account": "Travel expense", "debitCents": 26000, "creditCents": 0 },
+    { "account": "Accrued expenses", "debitCents": 0, "creditCents": 26000 }
+  ]
+}

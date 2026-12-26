@@ -1,0 +1,12 @@
+{
+  "journalId": "JE-2026-11-0084",
+  "sourceId": "AP-RENT-2026-11-0021",
+  "entity": "DE-OPS",
+  "period": "2026-11",
+  "currency": "EUR",
+  "description": "Monthly workspace expense accrual · synthetic fixture",
+  "lines": [
+    { "account": "Facilities expense", "debitCents": 184250, "creditCents": 0 },
+    { "account": "Accrued expenses", "debitCents": 0, "creditCents": 184250 }
+  ]
+}

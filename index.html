@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102821">
+  <meta name="description" content="A synthetic month-end close control workflow with traceable human sign-off.">
+  <title>Close Control Lab — review workspace</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="Close Control Lab home">
+        <span class="brand-mark" aria-hidden="true">CC</span>
+        <span><strong>close control</strong><small>lab / sandbox</small></span>
+      </a>
+      <nav class="nav-list">
+        <a class="nav-item active" href="#queue" aria-current="page"><span class="nav-glyph" aria-hidden="true">▤</span> Review queue <span class="nav-count" id="nav-count">0</span></a>
+        <a class="nav-item" href="#ledger"><span class="nav-glyph" aria-hidden="true">▥</span> Simulated ledger</a>
+        <a class="nav-item" href="#audit"><span class="nav-glyph" aria-hidden="true">↳</span> Audit trail</a>
+      </nav>
+      <div class="rail-bottom">
+        <div class="sandbox-badge"><span class="pulse-dot" aria-hidden="true"></span> Local sandbox</div>
+        <a class="nav-item quiet" href="https://github.com/abdulahadalikhan12/close-control-lab"><span class="nav-glyph" aria-hidden="true">?</span> Project notes</a>
+        <div class="rail-footnote">No provider calls<br>Nothing leaves this browser</div>
+      </div>
+    </aside>
+
+    <main id="main" class="main-column">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Month-end</span><span aria-hidden="true">/</span><strong>November 2026</strong></div>
+        <div class="top-actions">
+          <span class="local-chip"><span aria-hidden="true">●</span> Local only</span>
+          <button class="icon-button" id="reset-demo" type="button" title="Reset all local sandbox data" aria-label="Reset all local sandbox data">↻</button>
+          <div class="avatar" aria-label="Demo reviewer">DR</div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page-intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">Close operations <span class="eyebrow-line"></span> Control room</p>
+            <h1 id="page-title">Review queue</h1>
+            <p class="subhead">Every journal earns its place in the ledger. Three deterministic checks. Two distinct signatures. One traceable post.</p>
+          </div>
+          <div class="period-card" aria-label="Current close period">
+            <span class="period-icon" aria-hidden="true">◷</span>
+            <span><small>Active close</small><strong>Nov 2026</strong></span>
+            <span class="period-chevron" aria-hidden="true">⌄</span>
+          </div>
+        </section>
+
+        <section class="metrics" aria-label="Queue summary">
+          <div class="metric"><span class="metric-label">Needs review</span><strong id="metric-review">0</strong><span class="metric-foot"><span class="metric-dot amber"></span> awaiting sign-off</span></div>
+          <div class="metric"><span class="metric-label">Ready to post</span><strong id="metric-ready">0</strong><span class="metric-foot"><span class="metric-dot green"></span> all gates signed</span></div>
+          <div class="metric"><span class="metric-label">Posted this close</span><strong id="metric-posted">0</strong><span class="metric-foot"><span class="metric-dot blue"></span> in simulated ledger</span></div>
+          <div class="metric metric-total"><span class="metric-label">Posted value</span><strong id="metric-total">€0.00</strong><span class="metric-foot">synthetic records only</span></div>
+        </section>
+
+        <section id="queue" class="workspace-grid" aria-label="Journal review">
+          <div class="queue-panel panel">
+            <div class="panel-heading">
+              <div><h2>Journal intake</h2><p>Preview a fixture or add your own JSON</p></div>
+              <button id="new-journal" class="button button-dark button-small" type="button"><span aria-hidden="true">＋</span> New journal</button>
+            </div>
+            <div class="queue-controls">
+              <label class="search-wrap"><span aria-hidden="true">⌕</span><span class="visually-hidden">Search journals</span><input id="search" type="search" placeholder="Search journal, source, entity…" autocomplete="off"></label>
+              <label class="select-wrap"><span class="visually-hidden">Filter by status</span><select id="filter"><option value="all">All statuses</option><option value="draft">Draft</option><option value="needs_attention">Needs attention</option><option value="review">In review</option><option value="ready_to_post">Ready to post</option><option value="posted">Posted</option></select></label>
+            </div>
+            <div class="table-scroll">
+              <table class="journal-table">
+                <thead><tr><th scope="col">Journal</th><th scope="col">Period</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Select journal</span></th></tr></thead>
+                <tbody id="journal-rows"></tbody>
+              </table>
+              <div id="empty-queue" class="empty-state" hidden><span class="empty-icon" aria-hidden="true">⌑</span><strong>No journals found</strong><p>Try another filter or add a journal to begin.</p></div>
+            </div>
+            <div class="table-foot"><span id="queue-count">0 records</span><span><span class="live-indicator"></span> Browser session saved locally</span></div>
+          </div>
+
+          <aside class="intake-card panel" aria-labelledby="intake-title">
+            <div class="intake-top"><span class="intake-icon" aria-hidden="true">⇧</span><span class="intake-tag">INTAKE</span></div>
+            <h2 id="intake-title">Bring in a journal</h2>
+            <p>Choose a bundled scenario, or preview a JSON file before it enters the queue.</p>
+            <label for="fixture-select" class="field-label">Choose a scenario</label>
+            <select id="fixture-select" class="full-select">
+              <option value="clean-journal">Clean approval path</option>
+              <option value="unbalanced-journal">Unbalanced by 18 cents</option>
+              <option value="provenance-gap">Source and period gaps</option>
+              <option value="replay-journal">Replay after clean is posted</option>
+            </select>
+            <button id="preview-fixture" class="button button-outline full-button" type="button">Preview selected scenario <span aria-hidden="true">→</span></button>
+            <div class="divider"><span>or</span></div>
+            <label class="file-drop" for="journal-file"><span class="file-glyph" aria-hidden="true">⇧</span><strong>Drop a JSON file here</strong><span>or <u>browse files</u> · up to 1 MB</span></label>
+            <input id="journal-file" class="visually-hidden" type="file" accept="application/json,.json">
+            <div id="intake-preview" class="intake-preview" hidden>
+              <div class="preview-title"><div><span class="section-overline">INTAKE PREVIEW</span><strong id="preview-name">—</strong></div><button id="clear-preview" class="icon-button" type="button" aria-label="Clear intake preview">×</button></div>
+              <p id="preview-summary" class="preview-summary"></p>
+              <pre id="preview-json" class="preview-json"></pre>
+              <button id="commit-preview" class="button button-green full-button" type="button">Add to review queue <span aria-hidden="true">→</span></button>
+            </div>
+            <p class="intake-note"><span aria-hidden="true">ⓘ</span> Only synthetic examples in this local sandbox. No account connections or external calls.</p>
+          </aside>
+        </section>
+
+        <section id="selected-workflow" class="workflow-section" aria-labelledby="workflow-title" hidden>
+          <div class="section-heading"><div><p class="eyebrow">Selected entry <span class="eyebrow-line"></span> Controlled workflow</p><h2 id="workflow-title">Journal detail</h2></div><div id="workflow-status" class="status-pill"></div></div>
+          <div class="workflow-grid">
+            <article class="journal-detail panel">
+              <div class="detail-header"><div><span class="detail-kicker">JOURNAL ID</span><h3 id="detail-id">—</h3></div><button class="button button-ghost" id="edit-button" type="button">Edit fields <span aria-hidden="true">↗</span></button></div>
+              <dl class="detail-meta"><div><dt>Source reference</dt><dd id="detail-source">—</dd></div><div><dt>Entity</dt><dd id="detail-entity">—</dd></div><div><dt>Period</dt><dd id="detail-period">—</dd></div><div><dt>Currency</dt><dd id="detail-currency">—</dd></div></dl>
+              <div class="line-items-wrap"><table class="line-items"><thead><tr><th scope="col">Account</th><th scope="col">Debit</th><th scope="col">Credit</th></tr></thead><tbody id="line-items"></tbody><tfoot><tr><th scope="row">Total</th><td id="debit-total">—</td><td id="credit-total">—</td></tr></tfoot></table></div>
+              <div class="detail-description"><span>Description</span><p id="detail-description">—</p></div>
+            </article>
+            <article class="controls panel">
+              <div class="control-heading"><div><span class="step-number">01</span><div><h3>Deterministic checks</h3><p>Typed fields only · no model call</p></div></div><button id="run-checks" class="button button-dark" type="button">Run checks <span aria-hidden="true">→</span></button></div>
+              <div id="checks-list" class="checks-list"><p class="muted-placeholder">Run checks to verify this revision.</p></div>
+              <div id="cost-summary" class="cost-summary" hidden></div>
+              <div class="signoff-heading"><span class="step-number">02</span><div><h3>Human sign-off</h3><p>Two different reviewers · current revision only</p></div></div>
+              <div id="approval-gates" class="approval-gates"></div>
+              <div class="post-row"><div><strong>Post to simulated ledger</strong><small>Writes one immutable entry with both signatures</small></div><button id="post-entry" class="button button-green" type="button" disabled>Post journal <span aria-hidden="true">↗</span></button></div>
+              <p id="workflow-message" class="workflow-message" role="status" aria-live="polite"></p>
+            </article>
+          </div>
+        </section>
+
+        <section class="lower-grid">
+          <article id="ledger" class="panel ledger-panel">
+            <div class="panel-heading"><div><p class="section-overline">POSTED RECORDS</p><h2>Simulated ledger</h2></div><span id="ledger-count" class="record-count">0 entries</span></div>
+            <div class="ledger-list" id="ledger-list"></div>
+            <div id="ledger-empty" class="compact-empty">No entries yet. A posted journal will appear here.</div>
+          </article>
+          <article id="audit" class="panel audit-panel">
+            <div class="panel-heading"><div><p class="section-overline">APPEND-ONLY EVENTS</p><h2>Audit trail</h2></div><span class="audit-lock" aria-label="Append-only">⌑ append only</span></div>
+            <ol id="audit-list" class="audit-list"></ol>
+            <div id="audit-empty" class="compact-empty">No activity recorded yet.</div>
+          </article>
+        </section>
+        <footer class="page-footer"><span><strong>Close Control Lab</strong> · portfolio sandbox</span><span>Fictional month-end data · no financial advice or processing</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="edit-dialog" class="modal" aria-labelledby="edit-title">
+    <form method="dialog" id="edit-form">
+      <div class="modal-heading"><div><p class="eyebrow">Revision change</p><h2 id="edit-title">Edit journal fields</h2></div><button class="icon-button" value="cancel" aria-label="Close dialog">×</button></div>
+      <p class="modal-copy">Saving edits increments the revision and clears all checks and signatures.</p>
+      <div class="form-grid">
+        <label>Journal ID<input name="journalId" required></label><label>Source reference<input name="sourceId" required></label>
+        <label>Entity<input name="entity" required></label><label>Period<input name="period" placeholder="YYYY-MM" required></label>
+        <label>Currency<input name="currency" maxlength="3" required></label><label>Description<input name="description"></label>
+      </div>
+      <div class="modal-actions"><button class="button button-ghost" value="cancel">Cancel</button><button id="save-edit" class="button button-dark" value="default">Save revision</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="new-dialog" class="modal" aria-labelledby="new-title">
+    <form method="dialog" id="new-form">
+      <div class="modal-heading"><div><p class="eyebrow">New intake</p><h2 id="new-title">Add a journal</h2></div><button class="icon-button" value="cancel" aria-label="Close dialog">×</button></div>
+      <p class="modal-copy">Create a synthetic journal with at least two JSON line items. The checks will flag fields that need attention.</p>
+      <label class="json-label">Journal JSON<textarea name="journalJson" rows="14" spellcheck="false" required></textarea></label>
+      <div class="modal-actions"><button class="button button-ghost" value="cancel">Cancel</button><button id="add-journal" class="button button-dark" value="default">Add to queue</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

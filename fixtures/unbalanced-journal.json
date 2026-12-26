@@ -1,0 +1,12 @@
+{
+  "journalId": "JE-2026-11-0085",
+  "sourceId": "AP-OFFICE-2026-11-0043",
+  "entity": "DE-OPS",
+  "period": "2026-11",
+  "currency": "EUR",
+  "description": "Offset mismatch · synthetic failure fixture",
+  "lines": [
+    { "account": "Office supplies expense", "debitCents": 48275, "creditCents": 0 },
+    { "account": "Accrued expenses", "debitCents": 0, "creditCents": 48257 }
+  ]
+}
